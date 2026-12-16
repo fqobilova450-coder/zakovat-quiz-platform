@@ -205,6 +205,7 @@ async function loadProfile(id) {
   async function refresh() {
    if (recoveryMode) {
     if (!session) return;
+   }
 
     const t = await db.from("tournaments")
       .select("*").order("created_at",{ascending:false});
@@ -643,7 +644,7 @@ async function review(id,correct) {
       {recoveryMessage && <p>{recoveryMessage}</p>}
     </div>
   );
-}
+
   if (!profile) return <div className="center">
     <h2>Profil aniqlanmadi</h2>
     <p>{error}</p>
