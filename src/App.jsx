@@ -624,6 +624,25 @@ async function review(id,correct) {
   );
 }
 
+  if (recoveryMode) {
+  return (
+    <div className="center">
+      <h2>Yangi parol o‘rnatish</h2>
+      <form onSubmit={saveNewPassword}>
+        <input
+          type="password"
+          placeholder="Yangi parol"
+          value={newPassword}
+          onChange={(e) => setNewPassword(e.target.value)}
+          required
+        />
+        <button type="submit">Parolni yangilash</button>
+      </form>
+      {error && <p className="error">{error}</p>}
+      {recoveryMessage && <p>{recoveryMessage}</p>}
+    </div>
+  );
+}
   if (!profile) return <div className="center">
     <h2>Profil aniqlanmadi</h2>
     <p>{error}</p>
