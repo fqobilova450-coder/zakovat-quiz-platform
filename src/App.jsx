@@ -79,11 +79,11 @@ const [recoveryLoading, setRecoveryLoading] = useState(false);
       return;
     }
 
-    db.auth.getSession().then(({data}) => {
-      setSession(data.session);
-      if (data.session) loadProfile(data.session.user.id);
-      else setLoading(false);
-    });
+   db.auth.getSession().then(({ data }) => {
+  setSession(data.session);
+  if (data.session) loadProfile(data.session.user.id);
+  else setLoading(false);
+});
 
    const { data: { subscription } } = db.auth.onAuthStateChange(
   (event, current) => {
