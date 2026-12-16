@@ -6,5 +6,12 @@ const key = import.meta.env.VITE_SUPABASE_ANON_KEY;
 export const ready = Boolean(url && key);
 
 export const db = ready
-  ? createClient(url, key)
+  ? createClient(url, key, {
+      auth: {
+        persistSession: true,
+        autoRefreshToken: true,
+        detectSessionInUrl: true,
+        flowType: "pkce"
+      }
+    })
   : null;

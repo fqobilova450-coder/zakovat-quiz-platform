@@ -96,6 +96,9 @@ const [recoveryLoading, setRecoveryLoading] = useState(false);
       return;
     }
 
+    if (event === "SIGNED_IN") {
+  setRecoveryMode(false);
+}
     if (current?.user?.id) {
       loadProfile(current.user.id);
     } else {
@@ -276,6 +279,8 @@ async function loadProfile(id) {
   async function login(e) {
     e.preventDefault();
     setError("");
+    setRecoveryMode(false);
+setRecoveryMessage("");
     const {error} = await db.auth.signInWithPassword({
       email,
       password
