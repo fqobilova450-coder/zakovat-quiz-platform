@@ -203,6 +203,7 @@ async function loadProfile(id) {
   await refresh();
 }
   async function refresh() {
+   if (recoveryMode) {
     if (!session) return;
 
     const t = await db.from("tournaments")
@@ -346,7 +347,7 @@ async function saveNewPassword(e) {
   async function createTournament(e) {
     e.preventDefault();
     const {error} = await db.from("tournaments").insert({
-      name:newTournament,
+     title: newTournament,
       created_by:session.user.id
     });
     if (error) setError(error.message);
@@ -624,7 +625,7 @@ async function review(id,correct) {
   );
 }
 
-  if (recoveryMode) {
+  
   return (
     <div className="center">
       <h2>Yangi parol o‘rnatish</h2>
