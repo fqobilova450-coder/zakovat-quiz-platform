@@ -61,35 +61,18 @@ export default function App() {
 const [newPassword, setNewPassword] = useState("");
 const [recoveryMessage, setRecoveryMessage] = useState("");
 const [recoveryLoading, setRecoveryLoading] = useState(false);
-useEffect(() => {
-  if (!ready) return;
 
-  const { data: { subscription } } = db.auth.onAuthStateChange(
-    (event, currentSession) => {
-      setSession(currentSession);
-
-      if (event === "PASSWORD_RECOVERY") {
-        setRecoveryMode(true);
-        setRecoveryMessage("");
-      }
-
-      if (currentSession?.user?.id) {
-        loadProfile(currentSession.user.id);
-      } else {
-        setProfile(null);
-        setLoading(false);
-      }
-    }
-  );
-
-  return () => subscription.unsubscribe();
-}, []);
   const role = profile?.role;
   const menu = MENU[role] || [];
   const isOwner = role === "super_admin";
   const isManager = ["super_admin","organizer_head_judge","organizer"].includes(role);
   const isJudge = ["super_admin","organizer_head_judge","judge"].includes(role);
 
+ const [registerMode, setRegisterMode] = useState(false);
+  const [firstName, setFirstName] = useState("");
+  const [lastName, setLastName] = useState("");
+  const [confirmPassword, setConfirmPassword] = useState("");
+  const [registerLoading, setRegisterLoading] = useState(false);
   useEffect(() => {
     if (!ready) {
       setLoading(false);
@@ -150,7 +133,50 @@ useEffect(() => {
   setRecoveryMessage("Parol muvaffaqiyatli yangilandi. Endi tizimga kiring.");
   await db.auth.signOut();
 }
-  async function loadProfile(id) {
+  async function register(e) {
+  e.preventDefault();
+  setError("");
+
+  if (!firstName.trim() || !lastName.trim()) {
+    setError("Ism va familiyangizni kiriting.");
+    return;
+  }
+
+  if (password.length < 8) {
+    setError("Parol kamida 8 ta belgidan iborat bo‘lishi kerak.");
+    return;
+  }
+
+  if (password !== confirmPassword) {
+    setError("Parollar mos kelmadi.");
+    return;
+  }
+
+  setRegisterLoading(true);
+
+  const { error } = await db.auth.signUp({
+    email: email.trim(),
+    password,
+    options: {
+      data: {
+        first_name: firstName.trim(),
+        last_name: lastName.trim()
+      },
+      emailRedirectTo: "https://zakovat-quiz-platform.vercel.app"
+    }
+  });
+
+  setRegisterLoading(false);
+
+  if (error) {
+    setError(error.message);
+    return;
+  }
+
+  setError("Ro‘yxatdan o‘tish yakunlandi. Emailingizni tasdiqlang.");
+  setRegisterMode(false);
+}
+async function loadProfile(id) {
     const {data,error} = await db
       .from("profiles")
       .select("*")
@@ -498,7 +524,60 @@ async function review(id,correct) {
               Orqaga
             </button>
           </form>
-        ) : (
+        ) : registerMode ? (
+          <form onSubmit={register}>
+  <h2>Ro‘yxatdan o‘tish</h2>
+
+  <input
+    type="text"
+    placeholder="Ismingiz"
+    value={firstName}
+    onChange={(e) => setFirstName(e.target.value)}
+    required
+  />
+
+  <input
+    type="text"
+    placeholder="Familiyangiz"
+    value={lastName}
+    onChange={(e) => setLastName(e.target.value)}
+    required
+  />
+
+  <input
+    type="email"
+    placeholder="Email manzil"
+    value={email}
+    onChange={(e) => setEmail(e.target.value)}
+    required
+  />
+
+  <input
+    type="password"
+    placeholder="Parol (kamida 8 belgi)"
+    value={password}
+    onChange={(e) => setPassword(e.target.value)}
+    minLength={8}
+    required
+  />
+
+  <input
+    type="password"
+    placeholder="Parolni tasdiqlang"
+    value={confirmPassword}
+    onChange={(e) => setConfirmPassword(e.target.value)}
+    required
+  />
+
+  <button type="submit" disabled={registerLoading}>
+    {registerLoading ? "Kutilmoqda..." : "Ro‘yxatdan o‘tish"}
+  </button>
+
+  <button type="button" onClick={() => setRegisterMode(false)}>
+    Kirish oynasiga qaytish
+  </button>
+</form>
+) : (
           <form onSubmit={login}>
             <h2>Platformaga kirish</h2>
 
@@ -529,6 +608,12 @@ async function review(id,correct) {
                 ? "Yuborilmoqda..."
                 : "Parolni unutdingizmi?"}
             </button>
+         <button
+  type="button"
+  onClick={() => setRegisterMode(true)}
+>
+  Ro‘yxatdan o‘tish
+</button>
           </form>
         )}
 
